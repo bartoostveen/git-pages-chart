@@ -2,6 +2,17 @@
 
 <!-- towncrier release notes start -->
 
+# git-pages-chart 1.2.2 (2026-11-21)
+
+## Features
+
+- Updated `git-pages` to 0.10.2
+
+## Misc
+
+- Updated all Helm-related dependencies
+
+
 # git-pages-chart 1.2.1 (2026-11-10)
 
 No significant changes.
