@@ -80,9 +80,22 @@
             programs.statix.enable = true;
             programs.deadnix.enable = true;
             programs.shellcheck.enable = true;
+            programs.prettier = {
+              enable = true;
+              excludes = [
+                "*.yaml"
+                "CHANGELOG.md"
+              ];
+            };
             programs.yamlfmt = {
               enable = true;
               includes = [ "**/*/values.yaml" ];
+            };
+            settings.formatter.markdownlint = {
+              command = pkgs.markdownlint-cli2;
+              options = [ "--fix" ];
+              includes = [ "*.md" ];
+              excludes = [ "CHANGELOG.md" ];
             };
           };
 
