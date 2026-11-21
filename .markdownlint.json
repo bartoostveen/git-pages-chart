@@ -1,3 +1,4 @@
 {
-  "no-inline-html": false
+  "no-inline-html": false,
+  "MD053": false
 }
