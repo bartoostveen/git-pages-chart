@@ -56,23 +56,6 @@
         {
           _module.args.pkgs = import inputs.nixpkgs {
             inherit system;
-            overlays = [
-              (final: prev: {
-                git-pages =
-                  assert prev.git-pages.version == "0.9.1";
-                  prev.git-pages.overrideAttrs rec {
-                    version = "0.10.1";
-                    src = final.fetchFromCodeberg {
-                      owner = "git-pages";
-                      repo = "git-pages";
-                      tag = "v${version}";
-                      hash = "sha256-8FWb7cXCyx7Rt+UetmyNo3TTiF778JxlHGWyLpcUBfI=";
-                    };
-                    patches = [ ];
-                    vendorHash = "sha256-Q6uFwlFP7p/Nh88Fever0QDG9/YXO3r6dkGcgKr+35E=";
-                  };
-              })
-            ];
           };
 
           treefmt = {
