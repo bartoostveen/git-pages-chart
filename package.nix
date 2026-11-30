@@ -17,7 +17,7 @@ stdenv.mkDerivation {
 
   buildPhase = ''
     runHook preBuild
-    helm lint git-pages
+    helm lint git-pages --strict
     helm package git-pages
     runHook postBuild
   '';
