@@ -13,15 +13,27 @@ gitPages:
     pages = "tcp/0.0.0.0:3000"
     proxy = "-"
     metrics = "tcp/0.0.0.0:3002"
+    https = "-"
 
-    [[wildcard]] # non-default section
+    [acme] # ignored if https listener is set to "-"
+    email = ""
+    accept-tos = false
+    directory = "https://acme-v02.api.letsencrypt.org/directory"
+
+    [secrets]
+    type = "fs"
+
+    [secrets.fs]
+    root = "/data"
+
+    [[wildcard]]
     domain = "codeberg.page"
     clone-url = "https://codeberg.org/<user>/<project>.git"
     index-repo = "pages"
     index-repo-branch = "main"
     authorization = "forgejo"
 
-    [fallback] # non-default section
+    [fallback]
     proxy-to = "https://codeberg.page"
     insecure = false
 
