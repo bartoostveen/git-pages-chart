@@ -89,6 +89,7 @@
               kubernetes-helm
               python314Packages.towncrier
               self'.packages.tag-release
+              self'.packages.update-appversion
             ];
           };
 
@@ -145,6 +146,18 @@
                 git commit -m "chore: Release $version"
                 git tag "v$version" -m "Release $version" "$@"
                 git show
+              '';
+            };
+            update-appversion = pkgs.writeShellApplication {
+              name = "update-appversion";
+              runtimeInputs = [
+                pkgs.yq
+                pkgs.moreutils
+              ];
+              text = ''
+                chart="git-pages/Chart.yaml"
+                newVersion="$(nix eval --raw --inputs-from . nixpkgs#git-pages.version)"
+                yq -y ".appVersion = \"$newVersion\"" "$chart" | sponge "$chart"
               '';
             };
           };
