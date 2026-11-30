@@ -112,7 +112,12 @@
           };
 
           packages = {
-            default = pkgs.callPackage ./package.nix { inherit version; };
+            default = pkgs.callPackage ./package.nix {
+              inherit
+                version
+                appVersion
+                ;
+            };
             chart = self'.packages.default;
 
             towncrier-build = pkgs.writeShellApplication {

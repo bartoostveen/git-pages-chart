@@ -3,11 +3,17 @@
   kubernetes-helm,
   lib,
   version ? "unknown",
+  appVersion ? "unknown",
 }:
 
-stdenv.mkDerivation {
-  pname = "git-pages-chart.tar.gz";
-  inherit version;
+stdenv.mkDerivation (finalAttrs: {
+  pname = "git-pages-chart";
+  name = "git-pages-chart-${finalAttrs.version}.tar.gz";
+
+  inherit
+    version
+    appVersion
+    ;
 
   src = ./.;
 
@@ -35,4 +41,4 @@ stdenv.mkDerivation {
     maintainers = with lib.maintainers; [ bartoostveen ];
     platforms = lib.platforms.all;
   };
-}
+})
