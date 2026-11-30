@@ -156,13 +156,17 @@
             update-appversion = pkgs.writeShellApplication {
               name = "update-appversion";
               runtimeInputs = [
+                pkgs.jq
                 pkgs.yq
                 pkgs.moreutils
+                pkgs.curl
               ];
               text = ''
                 chart="git-pages/Chart.yaml"
-                newVersion="$(nix eval --raw --inputs-from . nixpkgs#git-pages.version)"
+                newVersionJson="$(curl -H 'accept: application/json' 'https://codeberg.org/api/v1/repos/git-pages/git-pages/releases?draft=false&pre-release=false&limit=1')"
+                newVersion="$(echo "$newVersionJson" | jq -r '.[0].tag_name' | cut -dv -f 2)"
                 yq -y ".appVersion = \"$newVersion\"" "$chart" | sponge "$chart"
+                echo "Updated chart to $newVersion"
               '';
             };
           };
