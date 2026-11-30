@@ -6,8 +6,45 @@ metadata:
     {{- include "git-pages.labels" . | nindent 4 }}
 data:
   config.toml: |
-    {{- if and .Values.caddy.enabled (regexMatch `(?m)^\s*proxy\s*=\s*"-"` .Values.gitPages.config) }}
-    {{- regexReplaceAll `(?m)^\s*proxy\s*=\s*"-"` .Values.gitPages.config (printf "proxy = \"tcp/0.0.0.0:%v\"" (.Values.service.proxyPort | default 3001)) | nindent 4 }}
-    {{- else }}
-    {{- .Values.gitPages.config | nindent 4 }}
+    {{- $config := dict -}}
+    {{- if kindIs "string" .Values.gitPages.config }}
+    {{- $config = fromToml .Values.gitPages.config }}
+    {{- else if kindIs "map" .Values.gitPages.config }}
+    {{- $config = deepCopy .Values.gitPages.config }}
     {{- end }}
+    {{- if .Values.caddy.enabled }}
+      {{- $server := default dict $config.server }}
+      {{- if or (not (hasKey $server "proxy")) (eq (get $server "proxy") "-") }}
+        {{- $_ := set $server "proxy" (printf "tcp/0.0.0.0:%v" (.Values.service.proxyPort | default 3001)) }}
+        {{- $_ := set $config "server" $server }}
+      {{- end }}
+    {{- end }}
+
+    {{- /* Convert numbers to ints explicitly, see https://github.com/helm/helm/issues/12987 */ -}}
+
+    {{- if hasKey $config "audit" }}
+      {{- if hasKey $config.audit "node-id" }}
+        {{- $_ := set $config.audit "node-id" (int (index $config.audit "node-id")) }}
+      {{- end }}
+    {{- end }}
+    {{- if hasKey $config "limits" }}
+      {{- if hasKey $config.limits "concurrent-uploads" }}
+        {{- $_ := set $config.limits "concurrent-uploads" (int (index $config.limits "concurrent-uploads")) }}
+      {{- end }}
+      {{- if hasKey $config.limits "max-symlink-depth" }}
+        {{- $_ := set $config.limits "max-symlink-depth" (int (index $config.limits "max-symlink-depth")) }}
+      {{- end }}
+    {{- end }}
+    {{- if hasKey $config "wildcard" }}
+      {{- range $w := $config.wildcard }}
+        {{- if hasKey $w "max-preview-lifetime" }}
+          {{- $_ := set $w "max-preview-lifetime" (int (index $w "max-preview-lifetime")) }}
+        {{- end }}
+      {{- end }}
+    {{- end }}
+
+    {{- if kindIs "string" .Values.gitPages.config }}
+    # WARNING: Using a TOML string for 'gitPages.config' is deprecated and will be removed in a future release.
+    # Please migrate your configuration to a YAML map.
+    {{- end }}
+    {{- toToml $config | nindent 4 }}

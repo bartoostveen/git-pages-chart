@@ -2,70 +2,69 @@
 replicaCount: 1
 
 gitPages:
-  config: |
-    # This is a configuration used for demonstration purposes.
-    # See: https://git-pages.org/running-a-server/#configuration
+  # Configuration for git-pages in YAML format for demonstration purposes.
+  # See: https://git-pages.org/running-a-server/#configuration
+  config:
+    log-format: "text"
 
-    log-format = "text"
+    server:
+      # Use "-" to disable the handler.
+      pages: "tcp/0.0.0.0:3000"
+      proxy: "-"
+      metrics: "tcp/0.0.0.0:3002"
+      https: "-"
 
-    [server]
-    # Use "-" to disable the handler.
-    pages = "tcp/0.0.0.0:3000"
-    proxy = "-"
-    metrics = "tcp/0.0.0.0:3002"
-    https = "-"
+    # ignored if https listener is set to "-"
+    acme:
+      email: ""
+      accept-tos: false
+      directory: "https://acme-v02.api.letsencrypt.org/directory"
 
-    [acme] # ignored if https listener is set to "-"
-    email = ""
-    accept-tos = false
-    directory = "https://acme-v02.api.letsencrypt.org/directory"
+    secrets:
+      type: "fs"
+      fs:
+        root: "/data"
 
-    [secrets]
-    type = "fs"
+    wildcard:
+      - domain: "codeberg.page"
+        clone-url: "https://codeberg.org/<user>/<project>.git"
+        index-repo: "pages"
+        index-repo-branch: "main"
+        authorization: "forgejo"
 
-    [secrets.fs]
-    root = "/data"
+    fallback:
+      proxy-to: "https://codeberg.page"
+      insecure: false
 
-    [[wildcard]]
-    domain = "codeberg.page"
-    clone-url = "https://codeberg.org/<user>/<project>.git"
-    index-repo = "pages"
-    index-repo-branch = "main"
-    authorization = "forgejo"
+    storage:
+      type: "fs"
+      fs:
+        root: "/data"
 
-    [fallback]
-    proxy-to = "https://codeberg.page"
-    insecure = false
+    limits:
+      max-site-size: "128M"
+      max-manifest-size: "1M"
+      max-inline-file-size: "256B"
+      git-large-object-threshold: "1M"
+      max-symlink-depth: 16
+      update-timeout: "60s"
+      concurrent-uploads: 1024
+      # max-heap-size-ratio: 0.5 # * RAM_size
+      forbidden-domains: []
+      allowed-repository-url-prefixes: []
+      allowed-custom-headers:
+        - "X-Clacks-Overhead"
+      allow-basic-auth: false
+      allow-expiration: false
 
-    [storage]
-    type = "fs"
+    audit:
+      node-id: 0
+      collect: false
+      include-ip: ""
+      notify-url: ""
 
-    [storage.fs]
-    root = "/data"
-
-    [limits]
-    max-site-size = "128M"
-    max-manifest-size = "1M"
-    max-inline-file-size = "256B"
-    git-large-object-threshold = "1M"
-    max-symlink-depth = 16
-    update-timeout = "60s"
-    concurrent-uploads = 1024
-    max-heap-size-ratio = 0.5 # * RAM_size
-    forbidden-domains = []
-    allowed-repository-url-prefixes = []
-    allowed-custom-headers = ["X-Clacks-Overhead"]
-    allow-basic-auth = false
-    allow-expiration = false
-
-    [audit]
-    node-id = 0
-    collect = false
-    include-ip = ""
-    notify-url = ""
-
-    [observability]
-    slow-response-threshold = "500ms"
+    observability:
+      slow-response-threshold: "500ms"
 
 # This sets the container image more information can be found here: https://kubernetes.io/docs/concepts/containers/images/
 image:

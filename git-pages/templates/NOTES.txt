@@ -1,3 +1,10 @@
+{{- if kindIs "string" .Values.gitPages.config }}
+WARNING: 'gitPages.config' was provided as a string (TOML).
+This configuration format is deprecated and will be removed in a future release.
+Please migrate your configuration to a structured YAML map under 'gitPages.config'.
+Existing string configuration has been automatically converted for this deployment.
+
+{{ end -}}
 1. Get the application URL by running these commands:
 {{- $svcType := .Values.service.type }}
 {{- if and .Values.caddy.enabled .Values.caddy.service.type }}
