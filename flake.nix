@@ -160,13 +160,25 @@
                 pkgs.yq
                 pkgs.moreutils
                 pkgs.curl
+                pkgs.python314Packages.towncrier
               ];
               text = ''
                 chart="git-pages/Chart.yaml"
+
                 newVersionJson="$(curl -H 'accept: application/json' 'https://codeberg.org/api/v1/repos/git-pages/git-pages/releases?draft=false&pre-release=false&limit=1')"
                 newVersion="$(echo "$newVersionJson" | jq -r '.[0].tag_name' | cut -dv -f 2)"
+ 
                 yq -y ".appVersion = \"$newVersion\"" "$chart" | sponge "$chart"
                 echo "Updated chart to $newVersion"
+
+                if ! git diff --quiet || [[ -n "$(git ls-files --others --exclude-standard)" ]]; then
+                  newVersion="$(nix eval --raw .#default.appVersion)"
+
+                  towncrier create +.feature -c "Updated \`git-pages\` to $newVersion"
+
+                  git add git-pages/ changelog.d/
+                  git commit -m "feat: prepare for git-pages $newVersion"
+                fi
               '';
             };
           };
