@@ -39,7 +39,7 @@ jobs:
             commit_subject="$(git log -1 --pretty=%s)"
             pr_body="$(cat <<EOF
             Automatic update of [`git-pages`](https://git-pages.org/) to v$newVersion.
-  
+
             Created automatically by \`.forgejo/workflows/update-app.yml\`.
             EOF
             )"
