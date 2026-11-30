@@ -6,4 +6,8 @@ metadata:
     {{- include "git-pages.labels" . | nindent 4 }}
 data:
   config.toml: |
+    {{- if and .Values.caddy.enabled (regexMatch `(?m)^\s*proxy\s*=\s*"-"` .Values.gitPages.config) }}
+    {{- regexReplaceAll `(?m)^\s*proxy\s*=\s*"-"` .Values.gitPages.config (printf "proxy = \"tcp/0.0.0.0:%v\"" (.Values.service.proxyPort | default 3001)) | nindent 4 }}
+    {{- else }}
     {{- .Values.gitPages.config | nindent 4 }}
+    {{- end }}

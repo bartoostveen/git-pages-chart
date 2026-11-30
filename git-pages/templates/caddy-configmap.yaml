@@ -1,0 +1,11 @@
+{{- if .Values.caddy.enabled -}}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "git-pages.fullname" . }}-caddy-config
+  labels:
+    {{- include "git-pages.labels" . | nindent 4 }}
+data:
+  Caddyfile: |
+    {{- .Values.caddy.config | nindent 4 }}
+{{- end }}

@@ -51,6 +51,12 @@ spec:
             - name: http
               containerPort: {{ .Values.service.port }}
               protocol: TCP
+            - name: proxy
+              containerPort: {{ .Values.service.proxyPort }}
+              protocol: TCP
+            - name: metrics
+              containerPort: {{ .Values.service.metricsPort }}
+              protocol: TCP
           {{- with .Values.livenessProbe }}
           livenessProbe:
             {{- toYaml . | nindent 12 }}
@@ -74,6 +80,62 @@ spec:
             - name: storage-volume
               mountPath: {{ .Values.persistence.mountPath }}
             {{- end }}
+        {{- if .Values.caddy.enabled }}
+        - name: caddy
+          {{- with .Values.caddy.securityContext }}
+          securityContext:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          image: "{{ .Values.caddy.image.repository }}:{{ .Values.caddy.image.tag }}"
+          imagePullPolicy: {{ .Values.caddy.image.pullPolicy }}
+          {{- with .Values.caddy.command }}
+          command:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          {{- with .Values.caddy.args }}
+          args:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          ports:
+            - name: caddy-http
+              containerPort: {{ .Values.caddy.containerPorts.http | default 80 }}
+              protocol: TCP
+            - name: caddy-https
+              containerPort: {{ .Values.caddy.containerPorts.https | default 443 }}
+              protocol: TCP
+          {{- with .Values.caddy.env }}
+          env:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          {{- with .Values.caddy.envFrom }}
+          envFrom:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          {{- with .Values.caddy.livenessProbe }}
+          livenessProbe:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          {{- with .Values.caddy.readinessProbe }}
+          readinessProbe:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          {{- with .Values.caddy.resources }}
+          resources:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          volumeMounts:
+            - name: caddy-config-volume
+              mountPath: /etc/caddy/Caddyfile
+              subPath: Caddyfile
+            - name: caddy-data-volume
+              mountPath: {{ .Values.caddy.persistence.mountPath | default "/data" }}
+              {{- with .Values.caddy.persistence.subPath }}
+              subPath: {{ . }}
+              {{- end }}
+            {{- with .Values.caddy.extraVolumeMounts }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
+        {{- end }}
       volumes:
         - name: config-volume
           configMap:
@@ -82,6 +144,18 @@ spec:
         - name: storage-volume
           persistentVolumeClaim:
             claimName: {{ include "git-pages.fullname" . }}-pvc
+        {{- end }}
+        {{- if .Values.caddy.enabled }}
+        - name: caddy-config-volume
+          configMap:
+            name: {{ include "git-pages.fullname" . }}-caddy-config
+        - name: caddy-data-volume
+          {{- if .Values.caddy.persistence.enabled }}
+          persistentVolumeClaim:
+            claimName: {{ include "git-pages.fullname" . }}-caddy-pvc
+          {{- else }}
+          emptyDir: {}
+          {{- end }}
         {{- end }}
         {{- with .Values.volumes }}
         {{- toYaml . | nindent 8 }}

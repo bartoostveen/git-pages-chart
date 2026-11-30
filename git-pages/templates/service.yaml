@@ -4,17 +4,42 @@ metadata:
   name: {{ include "git-pages.fullname" . }}
   labels:
     {{- include "git-pages.labels" . | nindent 4 }}
+  {{- with (and .Values.caddy.enabled .Values.caddy.service.annotations | default .Values.service.annotations) }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
 spec:
-  type: {{ .Values.service.type }}
+  type: {{ if and .Values.caddy.enabled .Values.caddy.service.type }}{{ .Values.caddy.service.type }}{{ else }}{{ .Values.service.type }}{{ end }}
   ports:
+    {{- if .Values.caddy.enabled }}
+    - port: {{ .Values.caddy.service.httpPort | default 80 }}
+      targetPort: caddy-http
+      protocol: TCP
+      name: http
+      {{- if and (eq (and .Values.caddy.enabled .Values.caddy.service.type | default .Values.service.type) "NodePort") (and .Values.caddy.service.nodePort .Values.caddy.service.nodePort.http) }}
+      nodePort: {{ .Values.caddy.service.nodePort.http }}
+      {{- end }}
+    - port: {{ .Values.caddy.service.httpsPort | default 443 }}
+      targetPort: caddy-https
+      protocol: TCP
+      name: https
+      {{- if and (eq (and .Values.caddy.enabled .Values.caddy.service.type | default .Values.service.type) "NodePort") (and .Values.caddy.service.nodePort .Values.caddy.service.nodePort.https) }}
+      nodePort: {{ .Values.caddy.service.nodePort.https }}
+      {{- end }}
+    - port: {{ .Values.service.port }}
+      targetPort: http
+      protocol: TCP
+      name: pages
+    {{- else }}
     - port: {{ .Values.service.port }}
       targetPort: http
       protocol: TCP
       name: http
-    - port: {{ .Values.service.caddyPort }}
-      targetPort: caddy
+    - port: {{ .Values.service.proxyPort }}
+      targetPort: proxy
       protocol: TCP
-      name: caddy
+      name: proxy
+    {{- end }}
     - port: {{ .Values.service.metricsPort }}
       targetPort: metrics
       protocol: TCP

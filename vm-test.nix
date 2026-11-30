@@ -36,6 +36,7 @@ testers.runNixOSTest {
       server.wait_until_succeeds("kubectl --kubeconfig=/etc/rancher/k3s/k3s.yaml get nodes | grep -q Ready")
 
       server.succeed("helm --kubeconfig=/etc/rancher/k3s/k3s.yaml install git-pages-release ${./git-pages}")
+      server.succeed("helm --kubeconfig=/etc/rancher/k3s/k3s.yaml install git-pages-caddy-release ${./git-pages} --set caddy.enabled=true")
   '';
 
   meta.maintainers = with lib.maintainers; [

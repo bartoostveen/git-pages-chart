@@ -116,10 +116,122 @@ securityContext: {}
 service:
   # This sets the service type, more information can be found here: https://kubernetes.io/docs/concepts/services-networking/service/#publishing-services-service-types
   type: ClusterIP
+  # Annotations to add to the service
+  annotations: {}
   # This sets the ports, more information can be found here: https://kubernetes.io/docs/concepts/services-networking/service/#field-spec-ports
   port: 3000
-  caddyPort: 3001
+  proxyPort: 3001
   metricsPort: 3002
+
+# Caddy reverse proxy sidecar configuration for TLS termination and On-Demand TLS
+# It provisions TLS certificates through git-pages' proxy functionality/port on-demand.
+caddy:
+  # Enable Caddy reverse proxy container
+  enabled: false
+
+  # Caddy container image
+  image:
+    repository: caddy
+    # Overrides the image tag
+    tag: 2.11.9-alpine
+    pullPolicy: IfNotPresent
+
+  # Container command and arguments (leave empty to use image defaults)
+  command: []
+  args: []
+
+  # Container ports for Caddy
+  containerPorts:
+    http: 80
+    https: 443
+
+  # Environment variables for Caddy
+  env: []
+  # - name: ACME_EMAIL
+  #   value: admin@example.com
+
+  # Environment variables from secrets/configmaps
+  envFrom: []
+
+  # Caddy service configuration
+  service:
+    # Service type override when Caddy is enabled (e.g. LoadBalancer, NodePort, ClusterIP).
+    # If not set, inherits .Values.service.type.
+    type: ""
+    httpPort: 80
+    httpsPort: 443
+    # nodePorts for NodePort service type
+    nodePort:
+      http: ""
+      https: ""
+    # Service annotations when Caddy is enabled
+    annotations: {}
+
+  # Resource requests and limits for the Caddy container
+  resources: {}
+    # limits:
+    #   cpu: 100m
+    #   memory: 128Mi
+    # requests:
+    #   cpu: 100m
+    #   memory: 128Mi
+
+  # Security context for the Caddy container
+  securityContext: {}
+    # capabilities:
+    #   drop:
+    #   - ALL
+    # readOnlyRootFilesystem: true
+    # runAsNonRoot: true
+    # runAsUser: 1000
+
+  # Liveness probe for Caddy
+  livenessProbe:
+    tcpSocket:
+      port: caddy-http
+    initialDelaySeconds: 5
+    periodSeconds: 10
+
+  # Readiness probe for Caddy
+  readinessProbe:
+    tcpSocket:
+      port: caddy-http
+    initialDelaySeconds: 5
+    periodSeconds: 10
+
+  # Persistent storage configuration for Caddy data (certificates, keys)
+  persistence:
+    enabled: false
+    # storageClassName: "standard"
+    accessModes:
+      - ReadWriteOnce
+    size: 1Gi
+    mountPath: /data
+    subPath: ""
+
+  # Additional volume mounts for the Caddy container
+  extraVolumeMounts: []
+
+  # Caddyfile configuration
+  config: |
+    {
+        admin off
+        persist_config off
+        email {env.ACME_EMAIL}
+        auto_https disable_redirects
+
+        on_demand_tls {
+            permission http http://localhost:3001
+        }
+    }
+
+    http://, https:// {
+        tls {
+            on_demand
+        }
+
+        reverse_proxy http://localhost:3000
+    }
 
 # This block is for setting up the ingress, more information can be found here: https://kubernetes.io/docs/concepts/services-networking/ingress/
 ingress:

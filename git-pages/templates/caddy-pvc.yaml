@@ -1,0 +1,17 @@
+{{- if and .Values.caddy.enabled .Values.caddy.persistence.enabled -}}
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ include "git-pages.fullname" . }}-caddy-pvc
+  labels:
+    {{- include "git-pages.labels" . | nindent 4 }}
+spec:
+  accessModes:
+    {{- toYaml .Values.caddy.persistence.accessModes | default (list "ReadWriteOnce") | nindent 4 }}
+  {{- if .Values.caddy.persistence.storageClassName }}
+  storageClassName: "{{ .Values.caddy.persistence.storageClassName }}"
+  {{- end }}
+  resources:
+    requests:
+      storage: {{ .Values.caddy.persistence.size }}
+{{- end }}
