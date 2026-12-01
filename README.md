@@ -29,7 +29,7 @@ kind: Kustomization
 helmCharts:
   - name: git-pages
     repo: https://git.bartoostveen.nl/api/packages/bart/helm
-    version: 1.2.2
+    version: 1.3.0
     releaseName: git-pages
     namespace: git-pages
     includeCRDs: false
