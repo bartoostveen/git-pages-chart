@@ -1,5 +1,31 @@
 {
   "nodes": {
+    "build-helm-chart": {
+      "inputs": {
+        "flake-parts": [
+          "flake-parts"
+        ],
+        "nixpkgs": [
+          "nixpkgs"
+        ],
+        "treefmt-nix": [
+          "treefmt-nix"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796123652,
+        "narHash": "sha256-AJgYRSlYjnic/ClO/qPUFMQ1nx/++cE6B5tGwfARgNE=",
+        "ref": "refs/heads/master",
+        "rev": "6e8d9fff12e30942a769a3fe4043e5cfd72011e2",
+        "revCount": 3,
+        "type": "git",
+        "url": "https://git.bartoostveen.nl/bart/build-helm-chart.nix"
+      },
+      "original": {
+        "type": "git",
+        "url": "https://git.bartoostveen.nl/bart/build-helm-chart.nix"
+      }
+    },
     "flake-parts": {
       "inputs": {
         "nixpkgs-lib": "nixpkgs-lib"
@@ -51,6 +77,7 @@
     },
     "root": {
       "inputs": {
+        "build-helm-chart": "build-helm-chart",
         "flake-parts": "flake-parts",
         "nixpkgs": "nixpkgs",
         "treefmt-nix": "treefmt-nix"

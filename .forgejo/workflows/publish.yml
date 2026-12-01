@@ -21,7 +21,7 @@ jobs:
         run: |
           mkdir -p dist/release
           cp -L --no-preserve all "$(readlink result)" "dist/release/${FORGEJO_REPOSITORY##*/}-${FORGEJO_REF_NAME}.tar.gz"
-          nix run .#get-changelog > dist/CHANGELOG.md
+          nix run .#get-changelog-git-pages > dist/CHANGELOG.md
           echo "Changelogs:"
           echo
           cat dist/CHANGELOG.md

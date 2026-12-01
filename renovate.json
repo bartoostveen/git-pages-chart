@@ -7,12 +7,5 @@
       "matchUpdateTypes": ["major"],
       "automerge": false
     }
-  ],
-  "postUpgradeTasks": {
-    "commands": [
-      "bash .forgejo/scripts/generate-renovate-changelog.sh '{{{toJSON upgrades}}}'"
-    ],
-    "fileFilters": ["changelog.d/**"],
-    "executionMode": "branch"
-  }
+  ]
 }
