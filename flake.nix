@@ -36,13 +36,35 @@
           pkgs,
           system,
           self',
+          config,
+          lib,
           ...
         }:
 
+        let
+          inherit (config.helmCharts) helmPackage;
+          inherit (lib) getExe;
+        in
         {
           _module.args.pkgs = import inputs.nixpkgs {
             inherit system;
             overlays = [ inputs.build-helm-chart.overlays.default ];
+          };
+
+          treefmt = {
+            programs.prettier.excludes = [ "**/values.schema.json" ];
+            # TODO: move to build-helm-chart.nix
+            settings.formatter.helm-schema = {
+              command = getExe (
+                pkgs.writeShellScriptBin "helm-schema-formatter" ''
+                  pushd "$(realpath "$(dirname "$0")")"
+                  ${getExe helmPackage} schema
+                  ${getExe helmPackage} schema lint --strict
+                  popd
+                ''
+              );
+              includes = [ "**/Chart.yaml" ];
+            };
           };
 
           packages.update-appversion = pkgs.writeShellApplication {
@@ -75,6 +97,10 @@
           };
 
           helmCharts = {
+            helmPlugins = [
+              pkgs.kubernetes-helmPlugins.helm-schema
+            ];
+
             charts.git-pages = {
               path = ./git-pages;
               release.tagPrefix = "v";

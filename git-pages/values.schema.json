@@ -1,0 +1,659 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://git.bartoostveen.nl/bart/git-pages-chart/raw/branch/master/git-pages/values.schema.json",
+    "title": "Git-Pages Helm chart",
+    "description": "git-pages is a service for hosting GitHub Pages-style static pages deployed from your Git forge",
+    "type": "object",
+    "properties": {
+        "affinity": {
+            "type": "object"
+        },
+        "autoscaling": {
+            "description": "This section is for setting up autoscaling, more information can be found here: https://kubernetes.io/docs/concepts/workloads/autoscaling/",
+            "type": "object",
+            "properties": {
+                "enabled": {
+                    "type": "boolean"
+                },
+                "maxReplicas": {
+                    "type": "integer"
+                },
+                "minReplicas": {
+                    "type": "integer"
+                },
+                "targetCPUUtilizationPercentage": {
+                    "type": "integer"
+                }
+            }
+        },
+        "caddy": {
+            "description": "Caddy reverse proxy sidecar configuration for TLS termination and On-Demand TLS It provisions TLS certificates through git-pages' proxy functionality/port on-demand.",
+            "type": "object",
+            "properties": {
+                "args": {
+                    "type": "array"
+                },
+                "command": {
+                    "description": "Container command and arguments (leave empty to use image defaults)",
+                    "type": "array"
+                },
+                "config": {
+                    "description": "Caddyfile configuration",
+                    "type": "string"
+                },
+                "containerPorts": {
+                    "description": "Container ports for Caddy",
+                    "type": "object",
+                    "properties": {
+                        "http": {
+                            "type": "integer"
+                        },
+                        "https": {
+                            "type": "integer"
+                        }
+                    }
+                },
+                "enabled": {
+                    "description": "Enable Caddy reverse proxy container",
+                    "type": "boolean"
+                },
+                "env": {
+                    "description": "Environment variables for Caddy",
+                    "type": "array"
+                },
+                "envFrom": {
+                    "description": "Environment variables from secrets/configmaps",
+                    "type": "array"
+                },
+                "extraVolumeMounts": {
+                    "description": "Additional volume mounts for the Caddy container",
+                    "type": "array"
+                },
+                "image": {
+                    "description": "Caddy container image",
+                    "type": "object",
+                    "properties": {
+                        "pullPolicy": {
+                            "type": "string"
+                        },
+                        "repository": {
+                            "type": "string"
+                        },
+                        "tag": {
+                            "description": "Overrides the image tag",
+                            "type": "string"
+                        }
+                    }
+                },
+                "livenessProbe": {
+                    "description": "Liveness probe for Caddy",
+                    "type": "object",
+                    "properties": {
+                        "initialDelaySeconds": {
+                            "type": "integer"
+                        },
+                        "periodSeconds": {
+                            "type": "integer"
+                        },
+                        "tcpSocket": {
+                            "type": "object",
+                            "properties": {
+                                "port": {
+                                    "type": "string"
+                                }
+                            }
+                        }
+                    }
+                },
+                "persistence": {
+                    "description": "Persistent storage configuration for Caddy data (certificates, keys)",
+                    "type": "object",
+                    "properties": {
+                        "accessModes": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        },
+                        "enabled": {
+                            "type": "boolean"
+                        },
+                        "mountPath": {
+                            "type": "string"
+                        },
+                        "size": {
+                            "type": "string"
+                        },
+                        "subPath": {
+                            "type": "string"
+                        }
+                    }
+                },
+                "readinessProbe": {
+                    "description": "Readiness probe for Caddy",
+                    "type": "object",
+                    "properties": {
+                        "initialDelaySeconds": {
+                            "type": "integer"
+                        },
+                        "periodSeconds": {
+                            "type": "integer"
+                        },
+                        "tcpSocket": {
+                            "type": "object",
+                            "properties": {
+                                "port": {
+                                    "type": "string"
+                                }
+                            }
+                        }
+                    }
+                },
+                "resources": {
+                    "description": "Resource requests and limits for the Caddy container",
+                    "type": "object"
+                },
+                "securityContext": {
+                    "description": "Security context for the Caddy container",
+                    "type": "object"
+                },
+                "service": {
+                    "description": "Caddy service configuration",
+                    "type": "object",
+                    "properties": {
+                        "annotations": {
+                            "description": "Service annotations when Caddy is enabled",
+                            "type": "object"
+                        },
+                        "httpPort": {
+                            "type": "integer"
+                        },
+                        "httpsPort": {
+                            "type": "integer"
+                        },
+                        "nodePort": {
+                            "description": "nodePorts for NodePort service type",
+                            "type": "object",
+                            "properties": {
+                                "http": {
+                                    "type": "string"
+                                },
+                                "https": {
+                                    "type": "string"
+                                }
+                            }
+                        },
+                        "type": {
+                            "description": "Service type override when Caddy is enabled (e.g. LoadBalancer, NodePort, ClusterIP). If not set, inherits .Values.service.type.",
+                            "type": "string"
+                        }
+                    }
+                }
+            }
+        },
+        "fullnameOverride": {
+            "type": "string"
+        },
+        "gitPages": {
+            "type": "object",
+            "properties": {
+                "config": {
+                    "description": "Configuration for git-pages in YAML format for demonstration purposes. See: https://git-pages.org/running-a-server/#configuration",
+                    "type": "object",
+                    "properties": {
+                        "acme": {
+                            "type": "object",
+                            "properties": {
+                                "accept-tos": {
+                                    "type": "boolean"
+                                },
+                                "directory": {
+                                    "type": "string"
+                                },
+                                "email": {
+                                    "type": "string"
+                                }
+                            }
+                        },
+                        "audit": {
+                            "type": "object",
+                            "properties": {
+                                "collect": {
+                                    "type": "boolean"
+                                },
+                                "include-ip": {
+                                    "type": "string"
+                                },
+                                "node-id": {
+                                    "type": "integer"
+                                },
+                                "notify-url": {
+                                    "type": "string"
+                                }
+                            }
+                        },
+                        "fallback": {
+                            "type": "object",
+                            "properties": {
+                                "insecure": {
+                                    "type": "boolean"
+                                },
+                                "proxy-to": {
+                                    "type": "string"
+                                }
+                            }
+                        },
+                        "limits": {
+                            "type": "object",
+                            "properties": {
+                                "allow-basic-auth": {
+                                    "type": "boolean"
+                                },
+                                "allow-expiration": {
+                                    "type": "boolean"
+                                },
+                                "allowed-custom-headers": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "string"
+                                    }
+                                },
+                                "allowed-repository-url-prefixes": {
+                                    "type": "array"
+                                },
+                                "concurrent-uploads": {
+                                    "type": "integer"
+                                },
+                                "forbidden-domains": {
+                                    "type": "array"
+                                },
+                                "git-large-object-threshold": {
+                                    "type": "string"
+                                },
+                                "max-inline-file-size": {
+                                    "type": "string"
+                                },
+                                "max-manifest-size": {
+                                    "type": "string"
+                                },
+                                "max-site-size": {
+                                    "type": "string"
+                                },
+                                "max-symlink-depth": {
+                                    "type": "integer"
+                                },
+                                "update-timeout": {
+                                    "type": "string"
+                                }
+                            }
+                        },
+                        "log-format": {
+                            "type": "string"
+                        },
+                        "observability": {
+                            "type": "object",
+                            "properties": {
+                                "slow-response-threshold": {
+                                    "type": "string"
+                                }
+                            }
+                        },
+                        "secrets": {
+                            "type": "object",
+                            "properties": {
+                                "fs": {
+                                    "type": "object",
+                                    "properties": {
+                                        "root": {
+                                            "type": "string"
+                                        }
+                                    }
+                                },
+                                "type": {
+                                    "type": "string"
+                                }
+                            }
+                        },
+                        "server": {
+                            "type": "object",
+                            "properties": {
+                                "https": {
+                                    "type": "string"
+                                },
+                                "metrics": {
+                                    "type": "string"
+                                },
+                                "pages": {
+                                    "type": "string"
+                                },
+                                "proxy": {
+                                    "type": "string"
+                                }
+                            }
+                        },
+                        "storage": {
+                            "type": "object",
+                            "properties": {
+                                "fs": {
+                                    "type": "object",
+                                    "properties": {
+                                        "root": {
+                                            "type": "string"
+                                        }
+                                    }
+                                },
+                                "type": {
+                                    "type": "string"
+                                }
+                            }
+                        },
+                        "wildcard": {
+                            "type": "array",
+                            "items": {
+                                "type": "object",
+                                "properties": {
+                                    "authorization": {
+                                        "type": "string"
+                                    },
+                                    "clone-url": {
+                                        "type": "string"
+                                    },
+                                    "domain": {
+                                        "type": "string"
+                                    },
+                                    "index-repo": {
+                                        "type": "string"
+                                    },
+                                    "index-repo-branch": {
+                                        "type": "string"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "httpRoute": {
+            "description": "Expose the service via gateway-api HTTPRoute Requires Gateway API resources and suitable controller installed within the cluster (see: https://gateway-api.sigs.k8s.io/guides/)",
+            "type": "object",
+            "properties": {
+                "annotations": {
+                    "description": "HTTPRoute annotations.",
+                    "type": "object"
+                },
+                "enabled": {
+                    "description": "HTTPRoute enabled.",
+                    "type": "boolean"
+                },
+                "hostnames": {
+                    "description": "Hostnames matching HTTP header.",
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "parentRefs": {
+                    "description": "Which Gateways this Route is attached to.",
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "name": {
+                                "type": "string"
+                            },
+                            "sectionName": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                },
+                "rules": {
+                    "description": "List of rules and filters applied.",
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "matches": {
+                                "type": "array",
+                                "items": {
+                                    "type": "object",
+                                    "properties": {
+                                        "path": {
+                                            "type": "object",
+                                            "properties": {
+                                                "type": {
+                                                    "type": "string"
+                                                },
+                                                "value": {
+                                                    "type": "string"
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "image": {
+            "description": "This sets the container image more information can be found here: https://kubernetes.io/docs/concepts/containers/images/",
+            "type": "object",
+            "properties": {
+                "pullPolicy": {
+                    "description": "This sets the pull policy for images.",
+                    "type": "string"
+                },
+                "repository": {
+                    "type": "string"
+                },
+                "tag": {
+                    "description": "Overrides the image tag whose default is the chart appVersion.",
+                    "type": "string"
+                }
+            }
+        },
+        "imagePullSecrets": {
+            "description": "This is for the secrets for pulling an image from a private repository more information can be found here: https://kubernetes.io/docs/tasks/configure-pod-container/pull-image-private-registry/",
+            "type": "array"
+        },
+        "ingress": {
+            "description": "This block is for setting up the ingress, more information can be found here: https://kubernetes.io/docs/concepts/services-networking/ingress/",
+            "type": "object",
+            "properties": {
+                "annotations": {
+                    "type": "object"
+                },
+                "className": {
+                    "type": "string"
+                },
+                "enabled": {
+                    "type": "boolean"
+                },
+                "hosts": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "host": {
+                                "type": "string"
+                            },
+                            "paths": {
+                                "type": "array",
+                                "items": {
+                                    "type": "object",
+                                    "properties": {
+                                        "path": {
+                                            "type": "string"
+                                        },
+                                        "pathType": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "tls": {
+                    "type": "array"
+                }
+            }
+        },
+        "livenessProbe": {
+            "description": "This is to setup the liveness and readiness probes, more information can be found here: https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/",
+            "type": "object",
+            "properties": {
+                "tcpSocket": {
+                    "type": "object",
+                    "properties": {
+                        "port": {
+                            "type": "string"
+                        }
+                    }
+                }
+            }
+        },
+        "nameOverride": {
+            "description": "This is to override the chart name.",
+            "type": "string"
+        },
+        "nodeSelector": {
+            "type": "object"
+        },
+        "persistence": {
+            "description": "Persistent storage configuration for deployed sites",
+            "type": "object",
+            "properties": {
+                "enabled": {
+                    "type": "boolean"
+                },
+                "mountPath": {
+                    "type": "string"
+                },
+                "size": {
+                    "type": "string"
+                }
+            }
+        },
+        "podAnnotations": {
+            "description": "This is for setting Kubernetes Annotations to a Pod. For more information check out: https://kubernetes.io/docs/concepts/overview/working-with-objects/annotations/",
+            "type": "object"
+        },
+        "podLabels": {
+            "description": "This is for setting Kubernetes Labels to a Pod. For more information check out: https://kubernetes.io/docs/concepts/overview/working-with-objects/labels/",
+            "type": "object"
+        },
+        "podSecurityContext": {
+            "type": "object"
+        },
+        "readinessProbe": {
+            "type": "object",
+            "properties": {
+                "tcpSocket": {
+                    "type": "object",
+                    "properties": {
+                        "port": {
+                            "type": "string"
+                        }
+                    }
+                }
+            }
+        },
+        "replicaCount": {
+            "description": "This will set the replicaset count, more information can be found here: https://kubernetes.io/docs/concepts/workloads/controllers/replicaset/",
+            "type": "integer"
+        },
+        "resources": {
+            "type": "object"
+        },
+        "securityContext": {
+            "type": "object"
+        },
+        "service": {
+            "description": "This is for setting up a service, more information can be found here: https://kubernetes.io/docs/concepts/services-networking/service/",
+            "type": "object",
+            "properties": {
+                "annotations": {
+                    "description": "Annotations to add to the service",
+                    "type": "object"
+                },
+                "metricsPort": {
+                    "type": "integer"
+                },
+                "port": {
+                    "description": "This sets the ports, more information can be found here: https://kubernetes.io/docs/concepts/services-networking/service/#field-spec-ports",
+                    "type": "integer"
+                },
+                "proxyPort": {
+                    "type": "integer"
+                },
+                "type": {
+                    "description": "This sets the service type, more information can be found here: https://kubernetes.io/docs/concepts/services-networking/service/#publishing-services-service-types",
+                    "type": "string"
+                }
+            }
+        },
+        "serviceAccount": {
+            "description": "This section builds out the service account, more information can be found here: https://kubernetes.io/docs/concepts/security/service-accounts/",
+            "type": "object",
+            "properties": {
+                "annotations": {
+                    "description": "Annotations to add to the service account.",
+                    "type": "object"
+                },
+                "automount": {
+                    "description": "Automatically mount a ServiceAccount's API credentials?",
+                    "type": "boolean"
+                },
+                "create": {
+                    "description": "Specifies whether a service account should be created.",
+                    "type": "boolean"
+                },
+                "name": {
+                    "description": "The name of the service account to use. If not set and create is true, a name is generated using the fullname template.",
+                    "type": "string"
+                }
+            }
+        },
+        "serviceMonitor": {
+            "type": "object",
+            "properties": {
+                "enabled": {
+                    "type": "boolean"
+                },
+                "interval": {
+                    "type": "string"
+                },
+                "namespace": {
+                    "type": "string"
+                },
+                "scrapeTimeout": {
+                    "type": "string"
+                }
+            }
+        },
+        "strategy": {
+            "description": "Deployment strategy with a better sensible default for a service with shared storage",
+            "type": "object",
+            "properties": {
+                "type": {
+                    "type": "string"
+                }
+            }
+        },
+        "tolerations": {
+            "type": "array"
+        },
+        "volumeMounts": {
+            "description": "Additional volumeMounts on the output Deployment definition.",
+            "type": "array"
+        },
+        "volumes": {
+            "description": "Additional volumes on the output Deployment definition.",
+            "type": "array"
+        }
+    }
+}
