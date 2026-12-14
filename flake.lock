@@ -13,11 +13,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796515320,
-        "narHash": "sha256-EJEt4whmwH4byocev1DgnQzgfBWbfnPsaNPj6MNx/rg=",
+        "lastModified": 1797278972,
+        "narHash": "sha256-5r3etXFdO3+ektgPtNP9YjS56UC3O1FNz1ldvBzo5rc=",
         "ref": "refs/heads/master",
-        "rev": "da52fc5ee0d76ccceb97e7747cea193a2106554b",
-        "revCount": 5,
+        "rev": "f13043b92aa927554649367923d34f886e84b628",
+        "revCount": 7,
         "type": "git",
         "url": "https://git.bartoostveen.nl/bart/build-helm-chart.nix"
       },
