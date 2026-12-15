@@ -1,20 +1,24 @@
-# -- This will set the replicaset count, more information can be found here: https://kubernetes.io/docs/concepts/workloads/controllers/replicaset/
+# yaml-language-server: $schema=https://git.bartoostveen.nl/bart/git-pages-chart/raw/branch/master/git-pages/values.schema.json
+
+# -- This will set the replicaset count; more information: https://kubernetes.io/docs/concepts/workloads/controllers/replicaset/
 replicaCount: 1
 
 gitPages:
-  # -- Configuration for git-pages in YAML format for demonstration purposes.
+  # -- Configuration for git-pages in YAML format
   # See: https://git-pages.org/running-a-server/#configuration
   config:
     log-format: "text"
 
+    # -- Listener configuration.
+    # Use "-" to disable the listener.
     server:
-      # Use "-" to disable the handler.
       pages: "tcp/0.0.0.0:3000"
       proxy: "-"
       metrics: "tcp/0.0.0.0:3002"
       https: "-"
 
-    # ignored if https listener is set to "-"
+    # -- ACME configuration for automatic TLS certificate provisioning.
+    # Ignored if the `https`` listener is set to "-"
     acme:
       email: ""
       accept-tos: false
@@ -66,7 +70,7 @@ gitPages:
     observability:
       slow-response-threshold: "500ms"
 
-# -- This sets the container image more information can be found here: https://kubernetes.io/docs/concepts/containers/images/
+# -- This sets the container image; more information: https://kubernetes.io/docs/concepts/containers/images/
 image:
   repository: codeberg.org/git-pages/git-pages
   # -- This sets the pull policy for images.
@@ -74,7 +78,7 @@ image:
   # -- Overrides the image tag whose default is the chart appVersion.
   tag: ""
 
-# -- This is for the secrets for pulling an image from a private repository more information can be found here: https://kubernetes.io/docs/tasks/configure-pod-container/pull-image-private-registry/
+# -- This is for the secrets for pulling an image from a private repository; more information: https://kubernetes.io/docs/tasks/configure-pod-container/pull-image-private-registry/
 imagePullSecrets: []
 # -- This is to override the chart name.
 nameOverride: ""
@@ -93,7 +97,7 @@ serviceMonitor:
   interval: 30s
   scrapeTimeout: 10s
 
-# -- This section builds out the service account, more information can be found here: https://kubernetes.io/docs/concepts/security/service-accounts/
+# -- This section builds out the service account; more information: https://kubernetes.io/docs/concepts/security/service-accounts/
 serviceAccount:
   # -- Specifies whether a service account should be created.
   create: true
@@ -123,13 +127,13 @@ securityContext: {}
   # runAsNonRoot: true
   # runAsUser: 1000
 
-# -- This is for setting up a service, more information can be found here: https://kubernetes.io/docs/concepts/services-networking/service/
+# -- This is for setting up a service; more information: https://kubernetes.io/docs/concepts/services-networking/service/
 service:
-  # -- This sets the service type, more information can be found here: https://kubernetes.io/docs/concepts/services-networking/service/#publishing-services-service-types
+  # -- This sets the service type; more information: https://kubernetes.io/docs/concepts/services-networking/service/#publishing-services-service-types
   type: ClusterIP
   # -- Annotations to add to the service
   annotations: {}
-  # -- This sets the ports, more information can be found here: https://kubernetes.io/docs/concepts/services-networking/service/#field-spec-ports
+  # -- This sets the ports; more information: https://kubernetes.io/docs/concepts/services-networking/service/#field-spec-ports
   port: 3000
   proxyPort: 3001
   metricsPort: 3002
@@ -244,7 +248,7 @@ caddy:
         reverse_proxy http://localhost:3000
     }
 
-# -- This block is for setting up the ingress, more information can be found here: https://kubernetes.io/docs/concepts/services-networking/ingress/
+# -- This block is for setting up the ingress; more information: https://kubernetes.io/docs/concepts/services-networking/ingress/
 ingress:
   enabled: false
   className: ""
@@ -307,7 +311,7 @@ resources: {}
   #   cpu: 100m
   #   memory: 128Mi
 
-# -- This is to setup the liveness and readiness probes, more information can be found here: https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/
+# -- This is to setup the liveness and readiness probes; more information: https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/
 livenessProbe:
   tcpSocket:
     port: http
@@ -315,7 +319,7 @@ readinessProbe:
   tcpSocket:
     port: http
 
-# -- This section is for setting up autoscaling, more information can be found here: https://kubernetes.io/docs/concepts/workloads/autoscaling/
+# -- This section is for setting up autoscaling; more information: https://kubernetes.io/docs/concepts/workloads/autoscaling/
 autoscaling:
   enabled: false
   minReplicas: 1

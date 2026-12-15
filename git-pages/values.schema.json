@@ -9,7 +9,7 @@
             "type": "object"
         },
         "autoscaling": {
-            "description": "This section is for setting up autoscaling, more information can be found here: https://kubernetes.io/docs/concepts/workloads/autoscaling/",
+            "description": "This section is for setting up autoscaling; more information: https://kubernetes.io/docs/concepts/workloads/autoscaling/",
             "type": "object",
             "properties": {
                 "enabled": {
@@ -198,10 +198,11 @@
             "type": "object",
             "properties": {
                 "config": {
-                    "description": "Configuration for git-pages in YAML format for demonstration purposes. See: https://git-pages.org/running-a-server/#configuration",
+                    "description": "Configuration for git-pages in YAML format See: https://git-pages.org/running-a-server/#configuration",
                     "type": "object",
                     "properties": {
                         "acme": {
+                            "description": "ACME configuration for automatic TLS certificate provisioning. Ignored if the `https`` listener is set to \"-\"",
                             "type": "object",
                             "properties": {
                                 "accept-tos": {
@@ -315,6 +316,7 @@
                             }
                         },
                         "server": {
+                            "description": "Listener configuration. Use \"-\" to disable the listener.",
                             "type": "object",
                             "properties": {
                                 "https": {
@@ -439,7 +441,7 @@
             }
         },
         "image": {
-            "description": "This sets the container image more information can be found here: https://kubernetes.io/docs/concepts/containers/images/",
+            "description": "This sets the container image; more information: https://kubernetes.io/docs/concepts/containers/images/",
             "type": "object",
             "properties": {
                 "pullPolicy": {
@@ -456,11 +458,11 @@
             }
         },
         "imagePullSecrets": {
-            "description": "This is for the secrets for pulling an image from a private repository more information can be found here: https://kubernetes.io/docs/tasks/configure-pod-container/pull-image-private-registry/",
+            "description": "This is for the secrets for pulling an image from a private repository; more information: https://kubernetes.io/docs/tasks/configure-pod-container/pull-image-private-registry/",
             "type": "array"
         },
         "ingress": {
-            "description": "This block is for setting up the ingress, more information can be found here: https://kubernetes.io/docs/concepts/services-networking/ingress/",
+            "description": "This block is for setting up the ingress; more information: https://kubernetes.io/docs/concepts/services-networking/ingress/",
             "type": "object",
             "properties": {
                 "annotations": {
@@ -503,7 +505,7 @@
             }
         },
         "livenessProbe": {
-            "description": "This is to setup the liveness and readiness probes, more information can be found here: https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/",
+            "description": "This is to setup the liveness and readiness probes; more information: https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/",
             "type": "object",
             "properties": {
                 "tcpSocket": {
@@ -563,7 +565,7 @@
             }
         },
         "replicaCount": {
-            "description": "This will set the replicaset count, more information can be found here: https://kubernetes.io/docs/concepts/workloads/controllers/replicaset/",
+            "description": "This will set the replicaset count; more information: https://kubernetes.io/docs/concepts/workloads/controllers/replicaset/",
             "type": "integer"
         },
         "resources": {
@@ -573,7 +575,7 @@
             "type": "object"
         },
         "service": {
-            "description": "This is for setting up a service, more information can be found here: https://kubernetes.io/docs/concepts/services-networking/service/",
+            "description": "This is for setting up a service; more information: https://kubernetes.io/docs/concepts/services-networking/service/",
             "type": "object",
             "properties": {
                 "annotations": {
@@ -584,20 +586,20 @@
                     "type": "integer"
                 },
                 "port": {
-                    "description": "This sets the ports, more information can be found here: https://kubernetes.io/docs/concepts/services-networking/service/#field-spec-ports",
+                    "description": "This sets the ports; more information: https://kubernetes.io/docs/concepts/services-networking/service/#field-spec-ports",
                     "type": "integer"
                 },
                 "proxyPort": {
                     "type": "integer"
                 },
                 "type": {
-                    "description": "This sets the service type, more information can be found here: https://kubernetes.io/docs/concepts/services-networking/service/#publishing-services-service-types",
+                    "description": "This sets the service type; more information: https://kubernetes.io/docs/concepts/services-networking/service/#publishing-services-service-types",
                     "type": "string"
                 }
             }
         },
         "serviceAccount": {
-            "description": "This section builds out the service account, more information can be found here: https://kubernetes.io/docs/concepts/security/service-accounts/",
+            "description": "This section builds out the service account; more information: https://kubernetes.io/docs/concepts/security/service-accounts/",
             "type": "object",
             "properties": {
                 "annotations": {

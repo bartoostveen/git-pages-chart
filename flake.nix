@@ -63,7 +63,7 @@
                   popd
                 ''
               );
-              includes = [ "**/Chart.yaml" ];
+              includes = [ "**/values.schema.json" ];
             };
           };
 
