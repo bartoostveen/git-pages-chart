@@ -5,6 +5,7 @@ metadata:
   labels:
     {{- include "git-pages.labels" . | nindent 4 }}
 data:
+  # TODO: remove string support (.Values.gitPages.config) in future release (NOTES.txt)
   config.toml: |
     {{- $config := dict -}}
     {{- if kindIs "string" .Values.gitPages.config }}
