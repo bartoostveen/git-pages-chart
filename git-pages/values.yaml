@@ -1,5 +1,6 @@
 # yaml-language-server: $schema=https://git.bartoostveen.nl/bart/git-pages-chart/raw/branch/master/git-pages/values.schema.json
 
+# @schema minimum:0
 # -- This will set the replicaset count; more information: https://kubernetes.io/docs/concepts/workloads/controllers/replicaset/
 replicaCount: 1
 
@@ -73,11 +74,13 @@ gitPages:
 # -- This sets the container image; more information: https://kubernetes.io/docs/concepts/containers/images/
 image:
   repository: codeberg.org/git-pages/git-pages
+  # @schema enum:[Always, IfNotPresent, Never]
   # -- This sets the pull policy for images.
   pullPolicy: IfNotPresent
   # -- Overrides the image tag whose default is the chart appVersion.
   tag: ""
 
+# @schema itemRef: $k8s/localobjectreference-v1.json
 # -- This is for the secrets for pulling an image from a private repository; more information: https://kubernetes.io/docs/tasks/configure-pod-container/pull-image-private-registry/
 imagePullSecrets: []
 # -- This is to override the chart name.
@@ -87,6 +90,7 @@ fullnameOverride: ""
 # -- Persistent storage configuration for deployed sites
 persistence:
   enabled: true
+  # @schema pattern:^[0-9]+(\.[0-9]+)?([EPTGMK]i?|m)?$
   # storageClassName: "standard"
   size: 10Gi
   mountPath: /data
@@ -116,9 +120,11 @@ podAnnotations: {}
 # For more information check out: https://kubernetes.io/docs/concepts/overview/working-with-objects/labels/
 podLabels: {}
 
+# @schema $ref: $k8s/podsecuritycontext-v1.json
 podSecurityContext: {}
   # fsGroup: 2000
 
+# @schema $ref: $k8s/securitycontext-v1.json
 securityContext: {}
   # capabilities:
   #   drop:
@@ -129,13 +135,17 @@ securityContext: {}
 
 # -- This is for setting up a service; more information: https://kubernetes.io/docs/concepts/services-networking/service/
 service:
+  # @schema enum:[ClusterIP, NodePort, LoadBalancer, ExternalName]
   # -- This sets the service type; more information: https://kubernetes.io/docs/concepts/services-networking/service/#publishing-services-service-types
   type: ClusterIP
   # -- Annotations to add to the service
   annotations: {}
+  # @schema minimum:1; maximum:65535
   # -- This sets the ports; more information: https://kubernetes.io/docs/concepts/services-networking/service/#field-spec-ports
   port: 3000
+  # @schema minimum:1; maximum:65535
   proxyPort: 3001
+  # @schema minimum:1; maximum:65535
   metricsPort: 3002
 
 # -- Caddy reverse proxy sidecar configuration for TLS termination and On-Demand TLS
@@ -149,6 +159,7 @@ caddy:
     repository: caddy
     # -- Overrides the image tag
     tag: 2.11.9-alpine
+    # @schema enum:[Always, IfNotPresent, Never]
     pullPolicy: IfNotPresent
 
   # -- Container command and arguments (leave empty to use image defaults)
@@ -157,31 +168,41 @@ caddy:
 
   # -- Container ports for Caddy
   containerPorts:
+    # @schema minimum:1; maximum:65535
     http: 80
+    # @schema minimum:1; maximum:65535
     https: 443
 
+  # @schema itemRef: $k8s/envvar-v1.json
   # -- Environment variables for Caddy
   env: []
   # - name: ACME_EMAIL
   #   value: admin@example.com
 
+  # @schema itemRef: $k8s/envfromsource-v1.json
   # -- Environment variables from secrets/configmaps
   envFrom: []
 
   # -- Caddy service configuration
   service:
+    # @schema enum:["", ClusterIP, NodePort, LoadBalancer, ExternalName]
     # -- Service type override when Caddy is enabled (e.g. LoadBalancer, NodePort, ClusterIP).
     # If not set, inherits .Values.service.type.
     type: ""
+    # @schema minimum:1; maximum:65535
     httpPort: 80
+    # @schema minimum:1; maximum:65535
     httpsPort: 443
     # -- nodePorts for NodePort service type
     nodePort:
+      # @schema type:[string, integer]
       http: ""
+      # @schema type:[string, integer]
       https: ""
     # -- Service annotations when Caddy is enabled
     annotations: {}
 
+  # @schema $ref: $k8s/resourcerequirements-v1.json
   # -- Resource requests and limits for the Caddy container
   resources: {}
     # limits:
@@ -191,6 +212,7 @@ caddy:
     #   cpu: 100m
     #   memory: 128Mi
 
+  # @schema $ref: $k8s/securitycontext-v1.json
   # -- Security context for the Caddy container
   securityContext: {}
     # capabilities:
@@ -200,6 +222,7 @@ caddy:
     # runAsNonRoot: true
     # runAsUser: 1000
 
+  # @schema $ref: $k8s/probe-v1.json
   # -- Liveness probe for Caddy
   livenessProbe:
     tcpSocket:
@@ -207,6 +230,7 @@ caddy:
     initialDelaySeconds: 5
     periodSeconds: 10
 
+  # @schema $ref: $k8s/probe-v1.json
   # -- Readiness probe for Caddy
   readinessProbe:
     tcpSocket:
@@ -218,12 +242,15 @@ caddy:
   persistence:
     enabled: false
     # storageClassName: "standard"
+    # @schema itemEnum:[ReadWriteOnce, ReadOnlyMany, ReadWriteMany, ReadWriteOncePod]
     accessModes:
       - ReadWriteOnce
+    # @schema pattern:^[0-9]+(\.[0-9]+)?([EPTGMK]i?|m)?$
     size: 1Gi
     mountPath: /data
     subPath: ""
 
+  # @schema itemRef: $k8s/volumemount-v1.json
   # -- Additional volume mounts for the Caddy container
   extraVolumeMounts: []
 
@@ -259,7 +286,9 @@ ingress:
     - host: git-pages.local
       paths:
         - path: /
+          # @schema enum:[Exact, Prefix, ImplementationSpecific]
           pathType: ImplementationSpecific
+  # @schema itemRef: $k8s/ingresstls-networking-v1.json
   tls: []
     # - secretName: git-pages-tls
     #   hosts:
@@ -303,6 +332,7 @@ httpRoute:
   #     - name: version
   #       value: v2
 
+# @schema $ref: $k8s/resourcerequirements-v1.json
 resources: {}
   # limits:
   #   cpu: 100m
@@ -311,10 +341,13 @@ resources: {}
   #   cpu: 100m
   #   memory: 128Mi
 
+# @schema $ref: $k8s/probe-v1.json
 # -- This is to setup the liveness and readiness probes; more information: https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/
 livenessProbe:
   tcpSocket:
     port: http
+
+# @schema $ref: $k8s/probe-v1.json
 readinessProbe:
   tcpSocket:
     port: http
@@ -322,11 +355,15 @@ readinessProbe:
 # -- This section is for setting up autoscaling; more information: https://kubernetes.io/docs/concepts/workloads/autoscaling/
 autoscaling:
   enabled: false
+  # @schema minimum:1
   minReplicas: 1
+  # @schema minimum:1
   maxReplicas: 100
+  # @schema minimum:1; maximum:100
   targetCPUUtilizationPercentage: 80
   # targetMemoryUtilizationPercentage: 80
 
+# @schema itemRef: $k8s/volume-v1.json
 # -- Additional volumes on the output Deployment definition.
 volumes: []
   # - name: foo
@@ -334,18 +371,22 @@ volumes: []
   #     secretName: mysecret
   #     optional: false
 
+# @schema itemRef: $k8s/volumemount-v1.json
 # -- Additional volumeMounts on the output Deployment definition.
 volumeMounts: []
   # - name: foo
   #   mountPath: "/etc/foo"
   #   readOnly: true
 
+# @schema $ref: $k8s/deploymentstrategy-apps-v1.json
 # -- Deployment strategy with a better sensible default for a service with shared storage
 strategy:
   type: Recreate
 
 nodeSelector: {}
 
+# @schema itemRef: $k8s/toleration-v1.json
 tolerations: []
 
+# @schema $ref: $k8s/affinity-v1.json
 affinity: {}

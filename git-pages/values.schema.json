@@ -6,6 +6,7 @@
     "type": "object",
     "properties": {
         "affinity": {
+            "$ref": "https://raw.githubusercontent.com/yannh/kubernetes-json-schema/refs/heads/master/v1.35.12/affinity-v1.json",
             "type": "object"
         },
         "autoscaling": {
@@ -16,13 +17,17 @@
                     "type": "boolean"
                 },
                 "maxReplicas": {
-                    "type": "integer"
+                    "type": "integer",
+                    "minimum": 1
                 },
                 "minReplicas": {
-                    "type": "integer"
+                    "type": "integer",
+                    "minimum": 1
                 },
                 "targetCPUUtilizationPercentage": {
-                    "type": "integer"
+                    "type": "integer",
+                    "maximum": 100,
+                    "minimum": 1
                 }
             }
         },
@@ -46,10 +51,14 @@
                     "type": "object",
                     "properties": {
                         "http": {
-                            "type": "integer"
+                            "type": "integer",
+                            "maximum": 65535,
+                            "minimum": 1
                         },
                         "https": {
-                            "type": "integer"
+                            "type": "integer",
+                            "maximum": 65535,
+                            "minimum": 1
                         }
                     }
                 },
@@ -59,22 +68,36 @@
                 },
                 "env": {
                     "description": "Environment variables for Caddy",
-                    "type": "array"
+                    "type": "array",
+                    "items": {
+                        "$ref": "https://raw.githubusercontent.com/yannh/kubernetes-json-schema/refs/heads/master/v1.35.12/envvar-v1.json"
+                    }
                 },
                 "envFrom": {
                     "description": "Environment variables from secrets/configmaps",
-                    "type": "array"
+                    "type": "array",
+                    "items": {
+                        "$ref": "https://raw.githubusercontent.com/yannh/kubernetes-json-schema/refs/heads/master/v1.35.12/envfromsource-v1.json"
+                    }
                 },
                 "extraVolumeMounts": {
                     "description": "Additional volume mounts for the Caddy container",
-                    "type": "array"
+                    "type": "array",
+                    "items": {
+                        "$ref": "https://raw.githubusercontent.com/yannh/kubernetes-json-schema/refs/heads/master/v1.35.12/volumemount-v1.json"
+                    }
                 },
                 "image": {
                     "description": "Caddy container image",
                     "type": "object",
                     "properties": {
                         "pullPolicy": {
-                            "type": "string"
+                            "type": "string",
+                            "enum": [
+                                "Always",
+                                "IfNotPresent",
+                                "Never"
+                            ]
                         },
                         "repository": {
                             "type": "string"
@@ -87,6 +110,7 @@
                 },
                 "livenessProbe": {
                     "description": "Liveness probe for Caddy",
+                    "$ref": "https://raw.githubusercontent.com/yannh/kubernetes-json-schema/refs/heads/master/v1.35.12/probe-v1.json",
                     "type": "object",
                     "properties": {
                         "initialDelaySeconds": {
@@ -112,7 +136,13 @@
                         "accessModes": {
                             "type": "array",
                             "items": {
-                                "type": "string"
+                                "type": "string",
+                                "enum": [
+                                    "ReadWriteOnce",
+                                    "ReadOnlyMany",
+                                    "ReadWriteMany",
+                                    "ReadWriteOncePod"
+                                ]
                             }
                         },
                         "enabled": {
@@ -122,7 +152,8 @@
                             "type": "string"
                         },
                         "size": {
-                            "type": "string"
+                            "type": "string",
+                            "pattern": "^[0-9]+(\\.[0-9]+)?([EPTGMK]i?|m)?$"
                         },
                         "subPath": {
                             "type": "string"
@@ -131,6 +162,7 @@
                 },
                 "readinessProbe": {
                     "description": "Readiness probe for Caddy",
+                    "$ref": "https://raw.githubusercontent.com/yannh/kubernetes-json-schema/refs/heads/master/v1.35.12/probe-v1.json",
                     "type": "object",
                     "properties": {
                         "initialDelaySeconds": {
@@ -151,10 +183,12 @@
                 },
                 "resources": {
                     "description": "Resource requests and limits for the Caddy container",
+                    "$ref": "https://raw.githubusercontent.com/yannh/kubernetes-json-schema/refs/heads/master/v1.35.12/resourcerequirements-v1.json",
                     "type": "object"
                 },
                 "securityContext": {
                     "description": "Security context for the Caddy container",
+                    "$ref": "https://raw.githubusercontent.com/yannh/kubernetes-json-schema/refs/heads/master/v1.35.12/securitycontext-v1.json",
                     "type": "object"
                 },
                 "service": {
@@ -166,26 +200,43 @@
                             "type": "object"
                         },
                         "httpPort": {
-                            "type": "integer"
+                            "type": "integer",
+                            "maximum": 65535,
+                            "minimum": 1
                         },
                         "httpsPort": {
-                            "type": "integer"
+                            "type": "integer",
+                            "maximum": 65535,
+                            "minimum": 1
                         },
                         "nodePort": {
                             "description": "nodePorts for NodePort service type",
                             "type": "object",
                             "properties": {
                                 "http": {
-                                    "type": "string"
+                                    "type": [
+                                        "string",
+                                        "integer"
+                                    ]
                                 },
                                 "https": {
-                                    "type": "string"
+                                    "type": [
+                                        "string",
+                                        "integer"
+                                    ]
                                 }
                             }
                         },
                         "type": {
                             "description": "Service type override when Caddy is enabled (e.g. LoadBalancer, NodePort, ClusterIP). If not set, inherits .Values.service.type.",
-                            "type": "string"
+                            "type": "string",
+                            "enum": [
+                                "",
+                                "ClusterIP",
+                                "NodePort",
+                                "LoadBalancer",
+                                "ExternalName"
+                            ]
                         }
                     }
                 }
@@ -446,7 +497,12 @@
             "properties": {
                 "pullPolicy": {
                     "description": "This sets the pull policy for images.",
-                    "type": "string"
+                    "type": "string",
+                    "enum": [
+                        "Always",
+                        "IfNotPresent",
+                        "Never"
+                    ]
                 },
                 "repository": {
                     "type": "string"
@@ -459,7 +515,10 @@
         },
         "imagePullSecrets": {
             "description": "This is for the secrets for pulling an image from a private repository; more information: https://kubernetes.io/docs/tasks/configure-pod-container/pull-image-private-registry/",
-            "type": "array"
+            "type": "array",
+            "items": {
+                "$ref": "https://raw.githubusercontent.com/yannh/kubernetes-json-schema/refs/heads/master/v1.35.12/localobjectreference-v1.json"
+            }
         },
         "ingress": {
             "description": "This block is for setting up the ingress; more information: https://kubernetes.io/docs/concepts/services-networking/ingress/",
@@ -491,7 +550,12 @@
                                             "type": "string"
                                         },
                                         "pathType": {
-                                            "type": "string"
+                                            "type": "string",
+                                            "enum": [
+                                                "Exact",
+                                                "Prefix",
+                                                "ImplementationSpecific"
+                                            ]
                                         }
                                     }
                                 }
@@ -500,12 +564,16 @@
                     }
                 },
                 "tls": {
-                    "type": "array"
+                    "type": "array",
+                    "items": {
+                        "$ref": "https://raw.githubusercontent.com/yannh/kubernetes-json-schema/refs/heads/master/v1.35.12/ingresstls-networking-v1.json"
+                    }
                 }
             }
         },
         "livenessProbe": {
             "description": "This is to setup the liveness and readiness probes; more information: https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/",
+            "$ref": "https://raw.githubusercontent.com/yannh/kubernetes-json-schema/refs/heads/master/v1.35.12/probe-v1.json",
             "type": "object",
             "properties": {
                 "tcpSocket": {
@@ -536,7 +604,8 @@
                     "type": "string"
                 },
                 "size": {
-                    "type": "string"
+                    "type": "string",
+                    "pattern": "^[0-9]+(\\.[0-9]+)?([EPTGMK]i?|m)?$"
                 }
             }
         },
@@ -549,9 +618,11 @@
             "type": "object"
         },
         "podSecurityContext": {
+            "$ref": "https://raw.githubusercontent.com/yannh/kubernetes-json-schema/refs/heads/master/v1.35.12/podsecuritycontext-v1.json",
             "type": "object"
         },
         "readinessProbe": {
+            "$ref": "https://raw.githubusercontent.com/yannh/kubernetes-json-schema/refs/heads/master/v1.35.12/probe-v1.json",
             "type": "object",
             "properties": {
                 "tcpSocket": {
@@ -566,12 +637,15 @@
         },
         "replicaCount": {
             "description": "This will set the replicaset count; more information: https://kubernetes.io/docs/concepts/workloads/controllers/replicaset/",
-            "type": "integer"
+            "type": "integer",
+            "minimum": 0
         },
         "resources": {
+            "$ref": "https://raw.githubusercontent.com/yannh/kubernetes-json-schema/refs/heads/master/v1.35.12/resourcerequirements-v1.json",
             "type": "object"
         },
         "securityContext": {
+            "$ref": "https://raw.githubusercontent.com/yannh/kubernetes-json-schema/refs/heads/master/v1.35.12/securitycontext-v1.json",
             "type": "object"
         },
         "service": {
@@ -583,18 +657,30 @@
                     "type": "object"
                 },
                 "metricsPort": {
-                    "type": "integer"
+                    "type": "integer",
+                    "maximum": 65535,
+                    "minimum": 1
                 },
                 "port": {
                     "description": "This sets the ports; more information: https://kubernetes.io/docs/concepts/services-networking/service/#field-spec-ports",
-                    "type": "integer"
+                    "type": "integer",
+                    "maximum": 65535,
+                    "minimum": 1
                 },
                 "proxyPort": {
-                    "type": "integer"
+                    "type": "integer",
+                    "maximum": 65535,
+                    "minimum": 1
                 },
                 "type": {
                     "description": "This sets the service type; more information: https://kubernetes.io/docs/concepts/services-networking/service/#publishing-services-service-types",
-                    "type": "string"
+                    "type": "string",
+                    "enum": [
+                        "ClusterIP",
+                        "NodePort",
+                        "LoadBalancer",
+                        "ExternalName"
+                    ]
                 }
             }
         },
@@ -639,6 +725,7 @@
         },
         "strategy": {
             "description": "Deployment strategy with a better sensible default for a service with shared storage",
+            "$ref": "https://raw.githubusercontent.com/yannh/kubernetes-json-schema/refs/heads/master/v1.35.12/deploymentstrategy-apps-v1.json",
             "type": "object",
             "properties": {
                 "type": {
@@ -647,15 +734,24 @@
             }
         },
         "tolerations": {
-            "type": "array"
+            "type": "array",
+            "items": {
+                "$ref": "https://raw.githubusercontent.com/yannh/kubernetes-json-schema/refs/heads/master/v1.35.12/toleration-v1.json"
+            }
         },
         "volumeMounts": {
             "description": "Additional volumeMounts on the output Deployment definition.",
-            "type": "array"
+            "type": "array",
+            "items": {
+                "$ref": "https://raw.githubusercontent.com/yannh/kubernetes-json-schema/refs/heads/master/v1.35.12/volumemount-v1.json"
+            }
         },
         "volumes": {
             "description": "Additional volumes on the output Deployment definition.",
-            "type": "array"
+            "type": "array",
+            "items": {
+                "$ref": "https://raw.githubusercontent.com/yannh/kubernetes-json-schema/refs/heads/master/v1.35.12/volume-v1.json"
+            }
         }
     }
 }
