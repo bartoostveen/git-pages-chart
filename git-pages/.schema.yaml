@@ -9,7 +9,9 @@ indent: 4
 output: values.schema.json
 
 k8sSchemaURL: https://raw.githubusercontent.com/yannh/kubernetes-json-schema/refs/heads/master/{{ .K8sSchemaVersion }}/
-k8sSchemaVersion: "v1.35.12"
+k8sSchemaVersion: "v1.35.12-standalone-strict"
+
+bundle: true
 
 useHelmDocs: true
 
