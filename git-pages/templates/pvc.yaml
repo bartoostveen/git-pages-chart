@@ -7,7 +7,7 @@ metadata:
     {{- include "git-pages.labels" . | nindent 4 }}
 spec:
   accessModes:
-    - ReadWriteOnce
+    {{- .Values.persistence.accessModes | default (list "ReadWriteOnce") | toYaml | nindent 4 }}
   {{- if .Values.persistence.storageClassName }}
   storageClassName: "{{ .Values.persistence.storageClassName }}"
   {{- end }}

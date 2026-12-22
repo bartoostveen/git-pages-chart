@@ -94,6 +94,10 @@ persistence:
   # storageClassName: "standard"
   size: 10Gi
   mountPath: /data
+  # @schema itemEnum:[ReadWriteOnce, ReadOnlyMany, ReadWriteMany, ReadWriteOncePod]
+  # -- Access modes of the storage volume
+  accessModes:
+    - ReadWriteOnce
 
 serviceMonitor:
   enabled: false

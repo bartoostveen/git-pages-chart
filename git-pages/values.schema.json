@@ -597,6 +597,19 @@
             "description": "Persistent storage configuration for deployed sites",
             "type": "object",
             "properties": {
+                "accessModes": {
+                    "description": "Access modes of the storage volume",
+                    "type": "array",
+                    "items": {
+                        "type": "string",
+                        "enum": [
+                            "ReadWriteOnce",
+                            "ReadOnlyMany",
+                            "ReadWriteMany",
+                            "ReadWriteOncePod"
+                        ]
+                    }
+                },
                 "enabled": {
                     "type": "boolean"
                 },
