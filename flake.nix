@@ -71,20 +71,28 @@
             settings.formatter.helm-docs = {
               command = getExe (
                 pkgs.writeShellScriptBin "helm-docs-formatter" ''
-                  set -e
-                  for file in "$@"; do
-                    dir="$(dirname "$file")"
-                    pre_hash=$(sha256sum "$dir/README.md" | cut -d' ' -f1)
-                    ${getExe pkgs.helm-docs} "$dir"
-                    post_hash=$(sha256sum "$dir/README.md" | cut -d' ' -f1)
-                    if [ ! "$pre_hash" = "$post_hash" ]; then
-                      touch "$dir/Chart.yaml"
-                      ${getExe pkgs.markdownlint-cli2} --fix "$dir/README.md" | true
+                  set -euo pipefail
+                  backup="$(mktemp)"
+                  trap 'rm -f "$backup"' EXIT
+
+                  for readme in "$@"; do
+                    dir="$(dirname "$readme")"
+                    [ -f "$dir/Chart.yaml" ] || continue
+
+                    cp -p "$readme" "$backup"
+
+                    ${getExe pkgs.helm-docs} --chart-search-root "$dir"
+                    ${getExe pkgs.markdownlint-cli2} --fix "$readme" || true
+                    ${getExe config.treefmt.programs.prettier.package} --write "$readme"
+
+                    if cmp -s "$backup" "$readme"; then
+                      cp -p "$backup" "$readme"
                     fi
                   done
                 ''
               );
-              includes = [ "**/Chart.yaml" ];
+              includes = [ "**/README.md" ];
+              priority = -10;
             };
           };
 
