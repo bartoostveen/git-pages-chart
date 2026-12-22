@@ -57,6 +57,9 @@
           };
 
           treefmt = {
+            # Formatters need internet access (thanks Helm)
+            flakeCheck = false;
+
             programs.prettier.excludes = [ "**/values.schema.json" ] ++ chartReadmes;
             # TODO: move to build-helm-chart.nix
             settings.formatter.helm-schema = {
