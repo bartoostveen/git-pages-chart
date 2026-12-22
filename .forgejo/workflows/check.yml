@@ -7,5 +7,9 @@ jobs:
     runs-on: [native-x86_64-linux, bigger-parallel]
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-      - run: nix fmt -L --accept-flake-config --log-format raw -- --ci
-      - run: nix flake check --accept-flake-config --log-format raw
+      - name: nix fmt
+        run: | 
+          nix fmt -L --accept-flake-config --log-format raw -- --ci
+          git diff --exit-code
+      - name: nix flake check
+        run: nix flake check --accept-flake-config --log-format raw
