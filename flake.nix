@@ -113,6 +113,7 @@
               pkgs.yq
               pkgs.moreutils
               pkgs.curl
+              pkgs.git
               pkgs.python3Packages.towncrier
             ];
             text = ''
