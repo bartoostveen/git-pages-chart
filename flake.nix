@@ -111,6 +111,7 @@
           packages.update-appversion = pkgs.writeShellApplication {
             name = "update-appversion";
             runtimeInputs = [
+              pkgs.jq
               pkgs.moreutils
               pkgs.curl
               pkgs.git
