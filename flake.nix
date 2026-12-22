@@ -57,10 +57,13 @@
             settings.formatter.helm-schema = {
               command = getExe (
                 pkgs.writeShellScriptBin "helm-schema-formatter" ''
-                  pushd "$(realpath "$(dirname "$0")")"
-                  ${getExe helmPackage} schema
-                  ${getExe helmPackage} schema lint --strict
-                  popd
+                  set -e
+                  for file in "$@"; do
+                    pushd "$(realpath "$(dirname "$file")")"
+                    ${getExe helmPackage} schema
+                    ${getExe helmPackage} schema lint --strict
+                    popd
+                  done
                 ''
               );
               includes = [ "**/values.schema.json" ];
