@@ -259,7 +259,7 @@ caddy:
     {
         admin off
         persist_config off
-        email {env.ACME_EMAIL}
+        email "{$ACME_EMAIL}"
         auto_https disable_redirects
 
         on_demand_tls {
