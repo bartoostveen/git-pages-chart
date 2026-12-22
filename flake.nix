@@ -49,6 +49,7 @@
           chartReadmes = map (p: lib.removePrefix "${root}/" "${dirOf (toString p)}/README.md") (
             lib.filter (p: baseNameOf p == "Chart.yaml") (lib.filesystem.listFilesRecursive ./.)
           );
+          chartValues = map (p: "${dirOf p}/values.yaml") chartReadmes;
         in
         {
           _module.args.pkgs = import inputs.nixpkgs {
@@ -74,7 +75,8 @@
                   done
                 ''
               );
-              includes = [ "**/values.schema.json" ];
+              includes = chartValues;
+              priority = 10;
             };
             settings.formatter.helm-docs = {
               command = getExe (
