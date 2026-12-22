@@ -240,7 +240,7 @@ caddy:
 
   # -- Persistent storage configuration for Caddy data (certificates, keys)
   persistence:
-    enabled: false
+    enabled: true
     # storageClassName: "standard"
     # @schema itemEnum:[ReadWriteOnce, ReadOnlyMany, ReadWriteMany, ReadWriteOncePod]
     accessModes:
