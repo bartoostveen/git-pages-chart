@@ -44,6 +44,11 @@
         let
           inherit (config.helmCharts) helmPackage;
           inherit (lib) getExe;
+
+          root = toString ./.;
+          chartReadmes = map (p: lib.removePrefix "${root}/" "${dirOf (toString p)}/README.md") (
+            lib.filter (p: baseNameOf p == "Chart.yaml") (lib.filesystem.listFilesRecursive ./.)
+          );
         in
         {
           _module.args.pkgs = import inputs.nixpkgs {
@@ -52,7 +57,7 @@
           };
 
           treefmt = {
-            programs.prettier.excludes = [ "**/values.schema.json" ];
+            programs.prettier.excludes = [ "**/values.schema.json" ] ++ chartReadmes;
             # TODO: move to build-helm-chart.nix
             settings.formatter.helm-schema = {
               command = getExe (
@@ -70,29 +75,31 @@
             };
             settings.formatter.helm-docs = {
               command = getExe (
-                pkgs.writeShellScriptBin "helm-docs-formatter" ''
-                  set -euo pipefail
-                  backup="$(mktemp)"
-                  trap 'rm -f "$backup"' EXIT
+                pkgs.writeShellApplication {
+                  name = "helm-docs-formatter";
+                  runtimeInputs = [
+                    pkgs.coreutils
+                    pkgs.diffutils
+                  ];
+                  text = ''
+                    tmp=""
+                    trap 'rm -f "$tmp"' EXIT
 
-                  for readme in "$@"; do
-                    dir="$(dirname "$readme")"
-                    [ -f "$dir/Chart.yaml" ] || continue
+                    for readme in "$@"; do
+                      dir="$(dirname "$readme")"
+                      tmp="$(mktemp "$dir/.helm-docs-XXXXXX.md")"
 
-                    cp -p "$readme" "$backup"
+                      ${getExe pkgs.helm-docs} --chart-search-root "$dir" --output-file "$(basename "$tmp")"
+                      ${getExe pkgs.markdownlint-cli2} --fix "$tmp" || true
+                      ${getExe config.treefmt.programs.prettier.package} --write "$tmp"
 
-                    ${getExe pkgs.helm-docs} --chart-search-root "$dir"
-                    ${getExe pkgs.markdownlint-cli2} --fix "$readme" || true
-                    ${getExe config.treefmt.programs.prettier.package} --write "$readme"
-
-                    if cmp -s "$backup" "$readme"; then
-                      cp -p "$backup" "$readme"
-                    fi
-                  done
-                ''
+                      cmp -s "$tmp" "$readme" || cp "$tmp" "$readme"
+                      rm -f "$tmp"
+                    done
+                  '';
+                }
               );
-              includes = [ "**/README.md" ];
-              priority = -10;
+              includes = chartReadmes;
             };
           };
 
