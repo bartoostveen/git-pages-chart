@@ -37,6 +37,7 @@ jobs:
             fi
 
             commit_subject="$(git log -1 --pretty=%s)"
+            newVersion="$(nix eval --raw .#default.appVersion)"
             pr_body="$(printf "Automatic update of \`git-pages\` to v%s.\n\nCreated automatically by \`.forgejo/workflows/update-app.yml\`." "$newVersion")"
 
             jq -n \
