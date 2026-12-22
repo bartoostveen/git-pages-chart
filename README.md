@@ -44,6 +44,7 @@ with the following version to use the latest:
 
 Then, see [`values.yaml`](./git-pages/values.yaml) for an example on how to configure
 [`git-pages`](git-pages) for your Kubernetes cluster.
+A Markdown version of values.yaml is [in the `git-pages` directory](git-pages).
 
 More information: <https://git.bartoostveen.nl/bart/-/packages/helm/git-pages/>
 
