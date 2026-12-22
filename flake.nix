@@ -111,8 +111,6 @@
           packages.update-appversion = pkgs.writeShellApplication {
             name = "update-appversion";
             runtimeInputs = [
-              pkgs.jq
-              pkgs.yq
               pkgs.moreutils
               pkgs.curl
               pkgs.git
@@ -121,20 +119,20 @@
             text = ''
               chart="git-pages/Chart.yaml"
 
-              newVersionJson="$(curl -H 'accept: application/json' 'https://codeberg.org/api/v1/repos/git-pages/git-pages/releases?draft=false&pre-release=false&limit=1')"
-              newVersion="$(echo "$newVersionJson" | jq -r '.[0].tag_name' | cut -dv -f 2)"
+              tag="$(curl -fsS 'https://codeberg.org/api/v1/repos/git-pages/git-pages/releases?draft=false&pre-release=false&limit=1' | jq -er '.[0].tag_name')"
+              version="''${tag#v}"
 
-              yq -y ".appVersion = \"$newVersion\"" "$chart" | sponge "$chart"
-              echo "Updated chart to $newVersion"
+              sed -i "s/^appVersion:.*/appVersion: $version/" "$chart"
 
-              if ! git diff --quiet || [[ -n "$(git ls-files --others --exclude-standard)" ]]; then
-                newVersion="$(nix eval --raw .#default.appVersion)"
-
-                towncrier create +.feature -c "Updated \`git-pages\` to $newVersion"
-
-                git add git-pages/ changelog.d/
-                git commit -m "feat: prepare for git-pages $newVersion"
+              if git diff --quiet -- "$chart"; then
+                echo "Already at $version"
+                exit 0
               fi
+
+              towncrier create +.feature -c "Updated \`git-pages\` to $version"
+              nix fmt -- --no-cache
+              git add git-pages/ changelog.d/
+              git commit -m "feat: prepare for git-pages $version"
             '';
           };
 
