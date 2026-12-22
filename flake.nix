@@ -68,6 +68,24 @@
               );
               includes = [ "**/values.schema.json" ];
             };
+            settings.formatter.helm-docs = {
+              command = getExe (
+                pkgs.writeShellScriptBin "helm-docs-formatter" ''
+                  set -e
+                  for file in "$@"; do
+                    dir="$(dirname "$file")"
+                    pre_hash=$(sha256sum "$dir/README.md" | cut -d' ' -f1)
+                    ${getExe pkgs.helm-docs} "$dir"
+                    post_hash=$(sha256sum "$dir/README.md" | cut -d' ' -f1)
+                    if [ ! "$pre_hash" = "$post_hash" ]; then
+                      touch "$dir/Chart.yaml"
+                      ${getExe pkgs.markdownlint-cli2} --fix "$dir/README.md"
+                    fi
+                  done
+                ''
+              );
+              includes = [ "**/Chart.yaml" ];
+            };
           };
 
           packages.update-appversion = pkgs.writeShellApplication {

@@ -5,3 +5,12 @@ type: application
 version: 1.3.0
 appVersion: 0.10.2
 icon: https://codeberg.org/git-pages/website/raw/branch/main/docs/assets/logo.svg
+home: https://git.bartoostveen.nl/bart/git-pages-chart
+
+sources:
+  - https://git.bartoostveen.nl/bart/git-pages-chart.git
+
+maintainers:
+  - name: Bart Oostveen
+    email: bart@bartoostveen.nl
+    url: https://bartoostveen.nl
