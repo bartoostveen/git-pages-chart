@@ -263,7 +263,7 @@ caddy:
         auto_https disable_redirects
 
         on_demand_tls {
-            permission http http://localhost:3001
+            permission http http://localhost:{{ include "git-pages.listenPort" (list . "proxy" .Values.service.proxyPort) }}
         }
     }
 
@@ -272,7 +272,7 @@ caddy:
             on_demand
         }
 
-        reverse_proxy http://localhost:3000
+        reverse_proxy http://localhost:{{ include "git-pages.listenPort" (list . "pages" .Values.service.port) }}
     }
 
 # -- This block is for setting up the ingress; more information: https://kubernetes.io/docs/concepts/services-networking/ingress/

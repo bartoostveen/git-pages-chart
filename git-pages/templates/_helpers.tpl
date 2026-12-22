@@ -60,3 +60,15 @@ Create the name of the service account to use
 {{- default "default" .Values.serviceAccount.name }}
 {{- end }}
 {{- end }}
+
+{{/*
+Port git-pages listens on, taken from its config.
+Usage: include "git-pages.listenPort" (list . "pages" .Values.service.port)
+*/}}
+{{- define "git-pages.listenPort" -}}
+{{- $root := index . 0 -}}
+{{- $config := $root.Values.gitPages.config -}}
+{{- if kindIs "string" $config }}{{ $config = fromToml $config }}{{ end -}}
+{{- $addr := dig "server" (index . 1) "-" $config -}}
+{{- if eq $addr "-" }}{{ index . 2 }}{{ else }}{{ regexFind "[0-9]+$" $addr }}{{ end -}}
+{{- end }}

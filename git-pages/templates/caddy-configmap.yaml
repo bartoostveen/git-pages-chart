@@ -7,5 +7,5 @@ metadata:
     {{- include "git-pages.labels" . | nindent 4 }}
 data:
   Caddyfile: |
-    {{- .Values.caddy.config | nindent 4 }}
+    {{- tpl .Values.caddy.config . | nindent 4 }}
 {{- end }}

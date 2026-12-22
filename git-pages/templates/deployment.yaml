@@ -49,13 +49,13 @@ spec:
             - "/etc/git-pages/config.toml"
           ports:
             - name: http
-              containerPort: {{ .Values.service.port }}
+              containerPort: {{ include "git-pages.listenPort" (list . "pages" .Values.service.port) }}
               protocol: TCP
             - name: proxy
-              containerPort: {{ .Values.service.proxyPort }}
+              containerPort: {{ include "git-pages.listenPort" (list . "proxy" .Values.service.proxyPort) }}
               protocol: TCP
             - name: metrics
-              containerPort: {{ .Values.service.metricsPort }}
+              containerPort: {{ include "git-pages.listenPort" (list . "metrics" .Values.service.metricsPort) }}
               protocol: TCP
           {{- with .Values.livenessProbe }}
           livenessProbe:
