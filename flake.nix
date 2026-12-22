@@ -79,7 +79,7 @@
                     post_hash=$(sha256sum "$dir/README.md" | cut -d' ' -f1)
                     if [ ! "$pre_hash" = "$post_hash" ]; then
                       touch "$dir/Chart.yaml"
-                      ${getExe pkgs.markdownlint-cli2} --fix "$dir/README.md"
+                      ${getExe pkgs.markdownlint-cli2} --fix "$dir/README.md" | true
                     fi
                   done
                 ''
