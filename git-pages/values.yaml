@@ -162,6 +162,16 @@ service:
   # @schema minimum:1; maximum:65535
   metricsPort: 3002
 
+# -- Periodically remove expired sites with `git-pages -expire-sites`.
+# Only useful with `limits.allow-expiration` or a wildcard `max-preview-lifetime`.
+expireSites:
+  enabled: false
+  # -- Cron schedule of the job
+  schedule: "0 * * * *"
+  # @schema $ref: $k8s/resourcerequirements-v1.json
+  # -- Resource requests and limits for the job
+  resources: {}
+
 # -- Caddy reverse proxy sidecar configuration for TLS termination and On-Demand TLS
 # It provisions TLS certificates through git-pages' proxy functionality/port on-demand.
 caddy:

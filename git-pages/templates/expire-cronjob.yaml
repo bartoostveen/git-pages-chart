@@ -1,0 +1,95 @@
+{{- if .Values.expireSites.enabled -}}
+{{- $config := .Values.gitPages.config -}}
+{{- if kindIs "string" $config }}{{ $config = fromToml $config }}{{ end -}}
+{{- if and (eq (dig "storage" "type" "fs" $config) "fs") (not .Values.persistence.enabled) }}
+{{- fail "expireSites needs persistence.enabled when using filesystem storage" }}
+{{- end }}
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: {{ include "git-pages.fullname" . | trunc 45 | trimSuffix "-" }}-expire
+  labels:
+    {{- include "git-pages.labels" . | nindent 4 }}
+spec:
+  schedule: {{ .Values.expireSites.schedule | quote }}
+  concurrencyPolicy: Forbid
+  jobTemplate:
+    spec:
+      template:
+        metadata:
+          # Must not match the selector labels, or the Service would route to this pod
+          labels:
+            app.kubernetes.io/name: {{ include "git-pages.name" . }}-expire
+            app.kubernetes.io/instance: {{ .Release.Name }}
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          serviceAccountName: {{ include "git-pages.serviceAccountName" . }}
+          {{- with .Values.imagePullSecrets }}
+          imagePullSecrets:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          {{- with .Values.podSecurityContext }}
+          securityContext:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          {{- if .Values.persistence.enabled }}
+          # A ReadWriteOnce volume can only be shared with a pod on the same node
+          affinity:
+            podAffinity:
+              requiredDuringSchedulingIgnoredDuringExecution:
+                - topologyKey: kubernetes.io/hostname
+                  labelSelector:
+                    matchLabels:
+                      {{- include "git-pages.selectorLabels" . | nindent 22 }}
+          {{- end }}
+          containers:
+            - name: expire-sites
+              image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
+              imagePullPolicy: {{ .Values.image.pullPolicy }}
+              command:
+                - "/bin/git-pages"
+              args:
+                - "-config"
+                - "/etc/git-pages/config.toml"
+                - "-expire-sites"
+              {{- with .Values.securityContext }}
+              securityContext:
+                {{- toYaml . | nindent 16 }}
+              {{- end }}
+              {{- with .Values.gitPages.env }}
+              env:
+                {{- toYaml . | nindent 16 }}
+              {{- end }}
+              {{- with .Values.gitPages.envFrom }}
+              envFrom:
+                {{- toYaml . | nindent 16 }}
+              {{- end }}
+              {{- with .Values.expireSites.resources }}
+              resources:
+                {{- toYaml . | nindent 16 }}
+              {{- end }}
+              volumeMounts:
+                {{- with .Values.volumeMounts }}
+                {{- toYaml . | nindent 16 }}
+                {{- end }}
+                - name: config-volume
+                  mountPath: /etc/git-pages/config.toml
+                  subPath: config.toml
+                {{- if .Values.persistence.enabled }}
+                - name: storage-volume
+                  mountPath: {{ .Values.persistence.mountPath }}
+                {{- end }}
+          volumes:
+            - name: config-volume
+              configMap:
+                name: {{ include "git-pages.fullname" . }}-config
+            {{- if .Values.persistence.enabled }}
+            - name: storage-volume
+              persistentVolumeClaim:
+                claimName: {{ include "git-pages.fullname" . }}-pvc
+            {{- end }}
+            {{- with .Values.volumes }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
+{{- end }}
