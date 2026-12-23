@@ -242,6 +242,20 @@
                 }
             }
         },
+        "env": {
+            "description": "Environment variables for Caddy",
+            "type": "array",
+            "items": {
+                "$ref": "https://raw.githubusercontent.com/yannh/kubernetes-json-schema/refs/heads/master/v1.38.0-standalone-strict/envvar-v1.json"
+            }
+        },
+        "envFrom": {
+            "description": "Environment variables from secrets/configmaps",
+            "type": "array",
+            "items": {
+                "$ref": "https://raw.githubusercontent.com/yannh/kubernetes-json-schema/refs/heads/master/v1.38.0-standalone-strict/envfromsource-v1.json"
+            }
+        },
         "fullnameOverride": {
             "type": "string"
         },

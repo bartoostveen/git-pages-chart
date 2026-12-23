@@ -137,6 +137,16 @@ securityContext: {}
   # runAsNonRoot: true
   # runAsUser: 1000
 
+# @schema itemRef: $k8s/envvar-v1.json
+# -- Environment variables for Caddy
+env: []
+# - name: ACME_EMAIL
+#   value: admin@example.com
+
+# @schema itemRef: $k8s/envfromsource-v1.json
+# -- Environment variables from secrets/configmaps
+envFrom: []
+
 # -- This is for setting up a service; more information: https://kubernetes.io/docs/concepts/services-networking/service/
 service:
   # @schema enum:[ClusterIP, NodePort, LoadBalancer, ExternalName]
