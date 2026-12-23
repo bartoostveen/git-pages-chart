@@ -256,6 +256,24 @@
                 "$ref": "https://raw.githubusercontent.com/yannh/kubernetes-json-schema/refs/heads/master/v1.38.0-standalone-strict/envfromsource-v1.json"
             }
         },
+        "expireSites": {
+            "description": "Periodically remove expired sites with `git-pages -expire-sites`. Only useful with `limits.allow-expiration` or a wildcard `max-preview-lifetime`.",
+            "type": "object",
+            "properties": {
+                "enabled": {
+                    "type": "boolean"
+                },
+                "resources": {
+                    "description": "Resource requests and limits for the job",
+                    "$ref": "https://raw.githubusercontent.com/yannh/kubernetes-json-schema/refs/heads/master/v1.38.0-standalone-strict/resourcerequirements-v1.json",
+                    "type": "object"
+                },
+                "schedule": {
+                    "description": "Cron schedule of the job",
+                    "type": "string"
+                }
+            }
+        },
         "fullnameOverride": {
             "type": "string"
         },
