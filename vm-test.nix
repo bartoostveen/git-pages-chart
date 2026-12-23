@@ -104,6 +104,41 @@ testers.runNixOSTest {
 
     with subtest("chart starts and serves HTTP through Caddy"):
         install("git-pages-caddy-release", 80, "--set caddy.enabled=true")
+
+    with subtest("expired sites are removed by the CronJob"):
+        install(
+            "git-pages-ttl",
+            3000,
+            "--set expireSites.enabled=true "
+            "--set gitPages.config.limits.allow-expiration=true",
+        )
+
+        kubectl = f"kubectl {kubeconfig}"
+
+        # disable upload authorization
+        server.succeed(f"{kubectl} set env deployment/git-pages-ttl PAGES_INSECURE=true")
+        server.succeed(f"{kubectl} rollout status deployment/git-pages-ttl --timeout=2m")
+
+        ip = server.succeed(
+            f"{kubectl} get service git-pages-ttl -o jsonpath='{{.spec.clusterIP}}'"
+        ).strip()
+        get = f"curl -fsS -H 'Host: test.example' http://{ip}:3000/"
+
+        server.succeed("echo hello > /tmp/index.html && tar -C /tmp -cf /tmp/site.tar index.html")
+        server.wait_until_succeeds(
+            "curl -fsS -X PUT -H 'Host: test.example' -H 'Content-Type: application/x-tar' "
+            "-H \"Expires: $(date -u -d '+5 seconds' '+%a, %d %b %Y %H:%M:%S GMT')\" "
+            f"--data-binary @/tmp/site.tar http://{ip}:3000/",
+            timeout=timedelta(seconds=60),
+        )
+        server.succeed(f"{get} | grep -qx hello")
+
+        server.sleep(timedelta(seconds=10))
+        server.succeed(f"{kubectl} create job --from=cronjob/git-pages-ttl-expire expire-now")
+        server.succeed(f"{kubectl} wait --for=condition=complete job/expire-now --timeout=2m")
+        server.succeed(f"{kubectl} logs job/expire-now | grep 'expired at'")
+
+        server.fail(f"{get} | grep -qx hello")
   '';
 
   meta.maintainers = with lib.maintainers; [
